@@ -11,10 +11,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'Shepherd' / 'settings'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-
+sys.path.insert(0, str(BASE_DIR / "apps"))  # adds the apps dir to the front of Python's module search path
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
