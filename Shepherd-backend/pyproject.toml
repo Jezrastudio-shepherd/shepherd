@@ -7,11 +7,13 @@ authors = [
     { name = "KutologoJM", email = "kutologojm@jezrastudio.co.za" }
 ]
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "django>=6.1.4",
+    "djangorestframework>=3.18.3",
+]
 
-[project.scripts]
-shepherd-backend = "shepherd_backend:main"
 
-[build-system]
-requires = ["uv_build>=0.13.14,<0.14.0"]
-build-backend = "uv_build"
+[dependency-groups]
+dev = [
+    "djangorestframework-stubs>=3.17.0",
+]
