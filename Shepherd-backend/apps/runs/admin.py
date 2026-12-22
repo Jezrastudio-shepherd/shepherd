@@ -10,6 +10,7 @@ class RunAdmin(admin.ModelAdmin):
         'updated_at',
         'uuid',
         'completed_file_actions',
+        'submitted_answers',
     )
     list_filter = ('created_at', 'updated_at')
     date_hierarchy = 'created_at'
