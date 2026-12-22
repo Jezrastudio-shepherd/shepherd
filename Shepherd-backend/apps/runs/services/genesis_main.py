@@ -1,6 +1,8 @@
 from django.db import models
-
-from runs.models import Run
+from django.utils import timezone
+from common.scripts.bootstrap import setup_django
+setup_django()
+from runs.models import Run, RunLog
 
 
 class AppError(Exception):
@@ -10,6 +12,8 @@ class AppError(Exception):
 class AbortError(AppError):
     pass
 
+class TaskError(AppError):
+    pass
 
 class Operations(models.TextChoices):
     COPY = "copy", "Copy"
@@ -24,21 +28,24 @@ class Genesis:
         self.run: Run | None = None
         self.copy_config = None
         self.update_config = None
-        self.steps = []
 
     def start_run(self):
         self.is_running = True
         self.run = Run.objects.create()
-        self.log_step({"step": "start", "log": ""})
+        if self.run:
+            log = f"Successfully started run {self.run.uuid} @ {self.run.created_at}"
+            self.log_step({"step": "start", "log": log})
 
-    def log_step(self, log):
-        pass
+    def log_step(self, log: dict):
+        step = log["step"]
+        log_text = log["log"]
+        RunLog.objects.create(run=self.run, step=step, log=log_text)
 
     def generate_copy_config(self):
-        pass
+        print("Generating copy config")
 
     def run_copy(self):
-        pass
+        print("Running copy")
 
     def generate_update_config(self):
         pass
@@ -47,11 +54,14 @@ class Genesis:
         pass
 
     def run_tasks(self):
-        pass
+        print("Running tasks")
 
     def end_run(self):
         self.is_running = False
-        self.log_step({"step": "end", "log": ""})
+        now = timezone.now()
+        if self.run:
+            log = f"Successfully ended run {self.run.uuid} @ {now}"
+            self.log_step({"step": "end", "log": log})
 
     def main(self):
         try:
@@ -68,3 +78,7 @@ class Genesis:
             self.log_step({"step": "abort", "log": "Operation aborted."})
         finally:
             self.end_run()
+
+if __name__ == "__main__":
+    app = Genesis(operation=Operations.COPY)
+    app.main()
