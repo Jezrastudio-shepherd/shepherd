@@ -43,7 +43,9 @@ INSTALLED_APPS = [
     'blueprints',
     'common',
     'projects',
-    'runs'
+    'runs',
+    'django_extensions',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
