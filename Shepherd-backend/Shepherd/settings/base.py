@@ -28,6 +28,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
+AUTH_USER_MODEL = "accounts.User"
 
 # Application definition
 
@@ -41,7 +42,8 @@ INSTALLED_APPS = [
     'accounts',
     'blueprints',
     'common',
-    'projects'
+    'projects',
+    'runs'
 ]
 
 MIDDLEWARE = [
