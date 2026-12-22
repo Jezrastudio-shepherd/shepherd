@@ -1,32 +1,25 @@
 from contextlib import redirect_stderr
 from rich.text import Text
+from runs.utils import serializable_answers
+from common.scripts.bootstrap import setup_django
+
 lazy import copier
 lazy import io
-lazy from copier.errors import TaskError, CopierError
 lazy import re
-from runs.utils import serializable_answers
-from pydantic import BaseModel
-from  pathlib import Path
+lazy from copier.errors import TaskError, CopierError
 
-class GenesisCopyConfigBaseModel(BaseModel):
-    defaults: bool
-    overwrite: bool
-    pretend: bool
-    quiet: bool
-    unsafe: bool
-    vcs_ref: str
+setup_django()
+from runs.models import Run, GenesisCopyConfigModel
 
-
-class GenesisCopyConfigModel(GenesisCopyConfigBaseModel):
-    copier_data_dict: dict
-    destination_path: str | Path
-    source_path: str
 
 def genesis_copy(config: GenesisCopyConfigModel):
     """
-    This function takes in a configuration object, it will then map the config data to the corresponding copier variables.
-    Once mapped, it will attempt to run copier copy and if successful, it will return the user's answers as a dictionary.
+    This function takes in a configuration object, it will then map the config data
+    to the corresponding copier variables.
+    Once mapped, it will attempt to run copier copy and if successful, it will return
+    the user's answers as a dictionary.
     """
+    run_instance = Run.objects.create()
     captured_output = io.StringIO()
     with redirect_stderr(captured_output):
         try:
@@ -58,14 +51,19 @@ def genesis_copy(config: GenesisCopyConfigModel):
 
     compiled_actions = compile_file_actions(output_text)
     if compiled_actions:
-        save_actions_for_run(compiled_actions)
+        save_actions_for_run(compiled_actions, run_instance)
     return {"status": "success", "answers": answers}
+
 
 def compile_file_actions(captured_output):
     pattern = r"^[ \t]*(identical|create|conflict|force|overwrite|skip)[ \t]+(.+)$"
     results = re.findall(pattern, captured_output, re.MULTILINE)
     return results
 
-def save_actions_for_run(compiled_file_actions):
+
+def save_actions_for_run(compiled_file_actions, run_instance):
+    actions = ""
     for status, file in compiled_file_actions:
-        f"{status}: {file}\n"
+        actions += f"{status}: {file}\n"
+        run_instance.completed_file_actions = actions
+        run_instance.save()
