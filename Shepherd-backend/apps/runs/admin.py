@@ -1,3 +1,15 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Run
+
+
+@admin.register(Run)
+class RunAdmin(admin.ModelAdmin):
+    list_display = (
+        'created_at',
+        'updated_at',
+        'uuid',
+        'completed_file_actions',
+    )
+    list_filter = ('created_at', 'updated_at')
+    date_hierarchy = 'created_at'

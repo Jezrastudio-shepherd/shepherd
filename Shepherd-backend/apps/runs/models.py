@@ -1,3 +1,6 @@
 from django.db import models
+from common.models import TimeStampedUUIDModel
 
-# Create your models here.
+
+class Run(TimeStampedUUIDModel):
+    completed_file_actions = models.TextField(blank=True)
